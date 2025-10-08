@@ -30,6 +30,12 @@
         .modal-backdrop {
             background-color: rgba(0, 0, 0, 0.7);
         }
+        /* Style for active tab */
+        .tab-active {
+            border-bottom: 3px solid var(--color-orange);
+            color: white;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -37,22 +43,26 @@
     <!-- Main Application Container -->
     <div id="app-container" class="min-h-screen flex flex-col hidden">
 
-        <!-- Navigation Bar (Simplified - Profile/Logout Removed) -->
+        <!-- Navigation Bar (Tabs) -->
         <header class="bg-medium-grey shadow-lg sticky top-0 z-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
                     
                     <!-- Logo and Title -->
                     <div class="flex items-center">
-                        <!-- Updated logo source to the direct GitHub link -->
                         <img src="https://raw.githubusercontent.com/RitzyCash/RedirectURLsFiles/refs/heads/main/media/iconLogo.png" alt="Icon" class="h-8 w-8 mr-3">
                         <span class="text-xl font-bold text-orange-title">RecRoom Dashboard</span>
                     </div>
 
-                    <!-- Profile Placeholder (Empty after removal of profile info) -->
-                    <div class="flex items-center">
-                        <!-- Profile/Logout UI elements removed as requested -->
-                    </div>
+                    <!-- Tabs -->
+                    <nav class="flex space-x-4 h-full items-center">
+                        <button id="tab-home" onclick="showTab('home')" class="h-full px-3 pt-1 text-gray-300 hover:text-white transition-colors tab-active">
+                            Home
+                        </button>
+                        <button id="tab-search" onclick="showTab('search')" class="h-full px-3 pt-1 text-gray-300 hover:text-white transition-colors">
+                            Player Search
+                        </button>
+                    </nav>
                 </div>
             </div>
         </header>
@@ -75,47 +85,120 @@
 
         <!-- Main Content Area -->
         <main class="flex-grow p-4 sm:p-8 max-w-7xl mx-auto w-full">
-            <h2 class="text-4xl font-extrabold text-orange-title mb-8">My Account Details</h2>
+            
+            <!-- 1. Home Dashboard Content -->
+            <div id="home-content">
+                <h2 class="text-4xl font-extrabold text-orange-title mb-8">My Account Details</h2>
 
-            <!-- Account Details Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Account Details Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Account Identity Card (Expanded) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
+                        <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Account Identity & Status</h3>
+                        
+                        <p class="text-sm"><span class="font-medium text-gray-400">Account ID:</span> <span id="info-account-id" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Username:</span> <span id="info-username" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Display Name:</span> <span id="info-display-name" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Email:</span> <span id="info-email" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Birthday:</span> <span id="info-birthday" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Fake Junior B'day:</span> <span id="info-is-fake-junior-birthday" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Junior Status:</span> <span id="info-is-junior" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Joined Date:</span> <span id="info-created-at" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Username Changes Left:</span> <span id="info-username-changes" class="block text-lg">...</span></p>
+
+                    </div>
+
+                    <!-- Flags & Permissions Card (Expanded) -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
+                        <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Flags & Permissions</h3>
+                        
+                        <p class="text-sm"><span class="font-medium text-gray-400">Platforms Flag:</span> <span id="info-platforms" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Pronouns Flag:</span> <span id="info-pronouns" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Identity Flags:</span> <span id="info-identity-flags" class="block text-lg">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Meta Blocked:</span> <span id="info-meta-block" class="block text-lg">...</span></p>
+                        
+                        <h4 class="text-base font-medium text-gray-400 pt-2 border-t border-gray-700 mt-4">Image Asset Keys</h4>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Profile Image Key:</span> <span id="info-profile-image" class="block text-sm break-all">...</span></p>
+                        <p class="text-sm"><span class="font-medium text-gray-400">Banner Image Key:</span> <span id="info-banner-image" class="block text-sm break-all">...</span></p>
+
+                    </div>
+                </div>
+
+                <div class="mt-8 p-6 bg-gray-800 rounded-xl shadow-xl">
+                    <h3 class="text-xl font-semibold text-orange-light">Welcome to the Editor</h3>
+                    <p class="mt-2 text-gray-300">This is the account details dashboard.</p>
+                </div>
+            </div>
+
+            <!-- 2. Player Search Content (Hidden by default) -->
+            <div id="search-content" class="hidden">
+                <h2 class="text-4xl font-extrabold text-orange-title mb-8">Player Search</h2>
+
+                <!-- Search Input -->
+                <div class="flex flex-col sm:flex-row gap-4 p-6 bg-gray-800 rounded-xl shadow-xl mb-8">
+                    <input type="text" id="player-username-input" placeholder="Enter Rec Room Username (e.g., A)" 
+                           class="flex-grow p-3 rounded-lg bg-gray-900 text-white border border-gray-700 focus:border-orange-600 focus:ring focus:ring-orange-600/50">
+                    <button onclick="searchPlayer()" 
+                            class="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-lg shadow-orange-900/50">
+                        Search Player
+                    </button>
+                </div>
                 
-                <!-- Account Identity Card (Expanded) -->
-                <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
-                    <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Account Identity & Status</h3>
+                <!-- Search Results Area -->
+                <div id="search-results-area" class="grid grid-cols-1 gap-6">
+                    <div id="search-message" class="text-gray-400 text-center p-12">Search for a player to view their public account and online status.</div>
                     
-                    <p class="text-sm"><span class="font-medium text-gray-400">Account ID:</span> <span id="info-account-id" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Username:</span> <span id="info-username" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Display Name:</span> <span id="info-display-name" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Email:</span> <span id="info-email" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Birthday:</span> <span id="info-birthday" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Fake Junior B'day:</span> <span id="info-is-fake-junior-birthday" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Junior Status:</span> <span id="info-is-junior" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Joined Date:</span> <span id="info-created-at" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Username Changes Left:</span> <span id="info-username-changes" class="block text-lg">...</span></p>
+                    <div id="search-player-card" class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4 hidden">
+                        <div class="flex items-center space-x-4 border-b border-gray-700 pb-4 mb-4">
+                            <img id="search-profile-img" class="w-16 h-16 rounded-full object-cover border-2 border-orange-500" src="https://placehold.co/64x64/374151/ffffff?text=P" alt="Profile Image">
+                            <div>
+                                <h3 id="search-display-name" class="text-2xl font-bold text-white"></h3>
+                                <p id="search-username-emoji" class="text-lg text-gray-400"></p>
+                            </div>
+                            <span id="search-is-junior" class="text-xs font-semibold px-2 py-0.5 rounded-full"></span>
+                        </div>
 
+                        <!-- General Account Info -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2">
+                            <p class="text-sm"><span class="font-medium text-gray-400">Account ID:</span> <span id="search-account-id" class="block text-lg">...</span></p>
+                            <p class="text-sm"><span class="font-medium text-gray-400">Joined:</span> <span id="search-created-at" class="block text-lg">...</span></p>
+                            <p class="text-sm"><span class="font-medium text-gray-400">Platforms:</span> <span id="search-platforms" class="block text-lg">...</span></p>
+                            <p class="text-sm"><span class="font-medium text-gray-400">Pronouns:</span> <span id="search-pronouns" class="block text-lg">...</span></p>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-700">
+                            <h4 class="text-xl font-semibold text-orange-light mb-3">Status</h4>
+                            <div id="search-status-data">
+                                <p class="text-sm"><span class="font-medium text-gray-400">Online:</span> <span id="search-is-online" class="block text-lg">...</span></p>
+                                <p class="text-sm"><span class="font-medium text-gray-400">Last Seen:</span> <span id="search-last-online" class="block text-lg">...</span></p>
+                                <p class="text-sm"><span class="font-medium text-gray-400">App Version:</span> <span id="search-app-version" class="block text-lg">...</span></p>
+                                
+                                <!-- Room Details (Only visible if online) -->
+                                <div id="search-room-details" class="mt-4 p-3 bg-gray-900 rounded-lg hidden">
+                                    <p class="font-medium text-red-300 mb-1 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2 text-green-400">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                        </svg>
+                                        Current Room: <span id="search-room-name" class="text-white ml-2">...</span>
+                                    </p>
+                                    <p class="text-xs text-gray-400 ml-7"><span id="search-room-status">...</span> | <span id="search-room-id">...</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-
-                <!-- Flags & Permissions Card (Expanded) -->
-                <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
-                    <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Flags & Permissions</h3>
-                    
-                    <p class="text-sm"><span class="font-medium text-gray-400">Platforms Flag:</span> <span id="info-platforms" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Pronouns Flag:</span> <span id="info-pronouns" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Identity Flags:</span> <span id="info-identity-flags" class="block text-lg">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Meta Blocked:</span> <span id="info-meta-block" class="block text-lg">...</span></p>
-                    
-                    <h4 class="text-base font-medium text-gray-400 pt-2 border-t border-gray-700 mt-4">Image Asset Keys</h4>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Profile Image Key:</span> <span id="info-profile-image" class="block text-sm break-all">...</span></p>
-                    <p class="text-sm"><span class="font-medium text-gray-400">Banner Image Key:</span> <span id="info-banner-image" class="block text-sm break-all">...</span></p>
-
+                
+                <div id="search-loading" class="text-center p-12 hidden">
+                    <svg class="animate-spin h-8 w-8 text-orange-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p class="mt-2 text-lg font-medium text-white">Searching...</p>
                 </div>
             </div>
 
-            <div class="mt-8 p-6 bg-gray-800 rounded-xl shadow-xl">
-                 <h3 class="text-xl font-semibold text-orange-light">Welcome to the Editor</h3>
-                 <p class="mt-2 text-gray-300">This is the account details dashboard.</p>
-            </div>
         </main>
 
         <!-- Footer (Optional) -->
@@ -162,20 +245,24 @@
     </div>
 
     <script>
-        // Updated local storage key
+        // --- CONSTANTS ---
         const LOGIN_PAGE_URL = '../index.html';
         const LOCAL_STORAGE_KEY = 'na_current_user_session'; 
         const IMG_BASE_URL = 'https://img.rec.net/';
-        // Updated API base URL to use the /me endpoint
         const ACCOUNT_ME_URL = 'https://accounts.rec.net/account/me'; 
+        const ACCOUNT_BY_USERNAME_URL = 'https://accounts.rec.net/account?username=';
         const MODERATION_URL = 'https://api.rec.net/api/PlayerReporting/v1/moderationBlockDetails';
+        const PLAYER_MATCH_URL = 'https://match.rec.net/player';
 
+        // --- STATE ---
         let authToken = null;
         let countdownInterval = null;
 
+        // --- UTILITY FUNCTIONS ---
+
         /**
          * Helper function to format API date strings into a readable format.
-         * @param {string} dateString The date string from the API (e.g., "2021-02-06T18:08:44.8122678Z").
+         * @param {string} dateString The date string from the API.
          * @param {boolean} includeTime Whether to include time in the output.
          * @returns {string} Formatted date string or 'N/A'.
          */
@@ -208,24 +295,61 @@
             return value ? 'Yes' : 'No';
         }
 
+        /**
+         * Converts platform integer to readable name.
+         * @param {number} platformId
+         */
+        function getPlatformName(platformId) {
+            const platforms = {
+                1: 'Oculus Go', 2: 'iOS', 4: 'Steam VR', 8: 'PlayStation VR', 16: 'PC Screen', 32: 'Oculus Quest',
+                64: 'Android', 128: 'Xbox', 256: 'PlayStation 5', 512: 'PS4 Screen', 1024: 'Oculus Rift',
+                // This is a bitwise flag, usually we see a sum, but for a single player instance we can map:
+                0: 'Unknown', 16: 'PC Screen', 32: 'Quest', 683: 'Various/Mixed' // Common value for multiple platforms
+            };
+            return platforms[platformId] || `Code: ${platformId}`;
+        }
 
         /**
-         * Utility to make an authenticated fetch request.
+         * Converts VR Movement Mode integer to readable name.
+         * @param {number} modeId
+         */
+        function getVrMovementMode(modeId) {
+            const modes = {
+                0: 'Not VR', 1: 'Teleport', 2: 'Walk', 3: 'Both'
+            };
+            return modes[modeId] || `Code: ${modeId}`;
+        }
+
+        /**
+         * Converts Pronouns integer to readable name.
+         * @param {number} pronounsId
+         */
+        function getPronounName(pronounsId) {
+            const pronouns = {
+                0: 'Not Set', 1: 'He/Him', 2: 'She/Her', 3: 'They/Them', 4: 'Ask Me'
+            };
+            return pronouns[pronounsId] || `Code: ${pronounsId}`;
+        }
+
+        /**
+         * Utility to make an authenticated fetch request (primarily GET).
          * @param {string} url The API endpoint URL.
+         * @param {Object} [options={}] Optional fetch options (e.g., method, body).
          * @returns {Promise<Object>} The parsed JSON response.
          */
-        async function makeAuthRequest(url) {
+        async function makeAuthRequest(url, options = {}) {
             if (!authToken) {
                 console.error("Auth token is missing.");
                 throw new Error("Missing authentication token.");
             }
 
-            const myHeaders = new Headers();
-            myHeaders.append("Authorization", `Bearer ${authToken}`);
-
+            const myHeaders = new Headers(options.headers || {});
+            myHeaders.set("Authorization", `Bearer ${authToken}`);
+            
             const requestOptions = {
-                method: "GET",
+                method: options.method || "GET",
                 headers: myHeaders,
+                body: options.body,
                 redirect: "follow"
             };
 
@@ -235,30 +359,61 @@
                     const response = await fetch(url, requestOptions);
 
                     if (!response.ok) {
-                        // Handle non-200 responses, e.g., 401 Unauthorized
                         if (response.status === 401 || response.status === 403) {
                             console.error("Authentication failed or token expired on API call. Forcing logout.");
-                            logout(); // Force log out if token is rejected
+                            logout(); 
                             throw new Error("Authentication failed or token expired.");
                         }
-                        // For other errors, we wait and retry
-                        throw new Error(`API request failed with status: ${response.status}`);
+                        if (response.status === 404 && url.includes(ACCOUNT_BY_USERNAME_URL)) {
+                            // Specifically handle user not found for the search API
+                            throw new Error(`Player not found: ${response.statusText}`);
+                        }
+                        throw new Error(`API request failed with status: ${response.status} on URL: ${url}`);
                     }
 
                     return response.json();
 
                 } catch (error) {
-                    if (i === 2) throw error; // Re-throw if it's the last attempt
-                    // Wait before retry: 1s, 2s
+                    if (i === 2) throw error; 
                     await new Promise(resolve => setTimeout(resolve, (1 << i) * 1000));
                 }
             }
         }
-
+        
+        // --- TAB MANAGEMENT ---
+        
         /**
-         * Fetches and displays the user's account data using the /account/me endpoint.
+         * Switches the active content tab.
+         * @param {string} tabId 'home' or 'search'
          */
+        function showTab(tabId) {
+            // Hide all content containers
+            document.getElementById('home-content').classList.add('hidden');
+            document.getElementById('search-content').classList.add('hidden');
+            
+            // Remove active style from all buttons
+            document.getElementById('tab-home').classList.remove('tab-active');
+            document.getElementById('tab-search').classList.remove('tab-active');
+
+            // Show selected content and set active style on button
+            if (tabId === 'home') {
+                document.getElementById('home-content').classList.remove('hidden');
+                document.getElementById('tab-home').classList.add('tab-active');
+                // Re-fetch ban info whenever Home tab is visited
+                fetchModerationData();
+            } else if (tabId === 'search') {
+                document.getElementById('search-content').classList.remove('hidden');
+                document.getElementById('tab-search').classList.add('tab-active');
+                // Hide ban banner when search tab is active
+                document.getElementById('ban-banner').classList.add('hidden');
+            }
+        }
+
+
+        // --- HOME DASHBOARD LOGIC (EXISTING) ---
+
         async function fetchAccountData() {
+            // ... (Same as before, fetching current user's data for Home tab) ...
             try {
                 const accountData = await makeAuthRequest(ACCOUNT_ME_URL); 
                 
@@ -266,7 +421,7 @@
                 document.getElementById('info-account-id').textContent = accountData.accountId;
                 document.getElementById('info-username').textContent = accountData.username;
                 document.getElementById('info-display-name').textContent = accountData.displayName || 'N/A';
-                document.getElementById('info-email').textContent = accountData.email || 'Private'; // Rec.net usually returns empty string for unverified/private email
+                document.getElementById('info-email').textContent = accountData.email || 'Private'; 
                 document.getElementById('info-birthday').textContent = formatApiDate(accountData.birthday);
                 document.getElementById('info-is-fake-junior-birthday').textContent = formatBooleanOrNull(accountData.isFakeJuniorBirthday);
                 document.getElementById('info-is-junior').textContent = formatBoolean(accountData.isJunior);
@@ -275,7 +430,7 @@
 
                 // --- Flags & Permissions Card ---
                 document.getElementById('info-platforms').textContent = accountData.platforms;
-                document.getElementById('info-pronouns').textContent = accountData.personalPronouns;
+                document.getElementById('info-pronouns').textContent = getPronounName(accountData.personalPronouns);
                 document.getElementById('info-identity-flags').textContent = accountData.identityFlags; 
                 document.getElementById('info-meta-block').textContent = formatBoolean(accountData.isMetaPlatformBlocked);
                 
@@ -293,36 +448,25 @@
                 });
             }
         }
-
-        /**
-         * Fetches moderation data and sets up the ban banner if active.
-         */
+        
         async function fetchModerationData() {
+             // ... (Same as before, fetching and setting up ban info) ...
             try {
                 const moderationData = await makeAuthRequest(MODERATION_URL);
 
                 if (moderationData.IsBan === true) {
                     document.getElementById('ban-banner').classList.remove('hidden');
                     
-                    // Ban Start Time (for display)
                     const timeoutStartedAt = new Date(moderationData.TimeoutStartedAt);
-                    
-                    // Remaining Duration in milliseconds (based on user clarification)
                     const remainingDurationMs = moderationData.Duration * 1000;
-                    
-                    // Unban Time (Current Time + Remaining Duration)
-                    // This is the correct calculation based on Duration being the remaining time.
                     const timeoutEndsAt = new Date(Date.now() + remainingDurationMs); 
 
-                    // Populate modal data
                     document.getElementById('modal-message').textContent = moderationData.Message || 'No specific message provided.';
                     document.getElementById('modal-associated-user').textContent = moderationData.AssociatedAccountUsername || 'N/A';
                     
-                    // Update start and end time fields
                     document.getElementById('modal-timeout-started').textContent = timeoutStartedAt.toLocaleString();
                     document.getElementById('modal-timeout-end').textContent = timeoutEndsAt.toLocaleString();
 
-                    // Start the countdown using the provided Duration (remaining seconds)
                     startCountdown(moderationData.Duration);
 
                 } else {
@@ -333,17 +477,14 @@
                 document.getElementById('ban-banner').classList.add('hidden');
             }
         }
-
-        /**
-         * Starts the countdown timer for the remaining ban duration.
-         * @param {number} durationSeconds The remaining duration in seconds.
-         */
+        
         function startCountdown(durationSeconds) {
+            // ... (Same as before, countdown logic) ...
             const countdownElement = document.getElementById('ban-countdown');
             let remainingSeconds = durationSeconds;
 
             if (countdownInterval) {
-                clearInterval(countdownInterval); // Clear any existing timer
+                clearInterval(countdownInterval); 
             }
 
             const updateTimer = () => {
@@ -363,13 +504,10 @@
                 let timeString = '';
 
                 if (days > 0) {
-                    // Example: 5d 23h 59m 59s
                     timeString = `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
                 } else if (hours > 0) {
-                    // Example: 01:23:45
                     timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
                 } else {
-                    // Example: 05:30 (minutes:seconds)
                     timeString = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
                 }
                 
@@ -377,27 +515,159 @@
                 remainingSeconds--;
             };
 
-            updateTimer(); // Initial call immediately
+            updateTimer(); 
             countdownInterval = setInterval(updateTimer, 1000);
         }
 
-        /**
-         * Shows the custom ban details modal.
-         */
         function showBanDetailsModal() {
             document.getElementById('ban-modal').classList.remove('hidden');
         }
 
-        /**
-         * Hides the custom ban details modal.
-         */
         function hideBanDetailsModal() {
             document.getElementById('ban-modal').classList.add('hidden');
         }
 
+
+        // --- PLAYER SEARCH LOGIC (NEW) ---
+
         /**
-         * Checks for a valid token and initializes the page.
+         * Clears previous search results and displays a message.
+         * @param {string} message The message to display.
+         * @param {boolean} isError If true, displays a warning.
          */
+        function displaySearchMessage(message, isError = false) {
+            document.getElementById('search-loading').classList.add('hidden');
+            document.getElementById('search-player-card').classList.add('hidden');
+            const messageEl = document.getElementById('search-message');
+            messageEl.classList.remove('hidden', 'text-red-400');
+            messageEl.textContent = message;
+            if (isError) {
+                messageEl.classList.add('text-red-400');
+            } else {
+                messageEl.classList.remove('text-red-400');
+            }
+        }
+
+        /**
+         * Main function to search for a player by username.
+         */
+        async function searchPlayer() {
+            const username = document.getElementById('player-username-input').value.trim();
+            if (!username) {
+                displaySearchMessage("Please enter a username to search.");
+                return;
+            }
+
+            document.getElementById('search-message').classList.add('hidden');
+            document.getElementById('search-player-card').classList.add('hidden');
+            document.getElementById('search-loading').classList.remove('hidden');
+
+            try {
+                // 1. Fetch Basic Account Info by Username
+                const accountData = await makeAuthRequest(ACCOUNT_BY_USERNAME_URL + encodeURIComponent(username));
+                displayAccountDetails(accountData);
+
+                // 2. Fetch Match/Online Info by Account ID
+                const matchData = await fetchPlayerMatchInfo(accountData.accountId);
+                
+                // match.rec.net/player returns an array, we take the first element (the player instance)
+                if (matchData && matchData.length > 0) {
+                    displayMatchInfo(matchData[0]);
+                } else {
+                    displaySearchMessage("Player found, but match status is unavailable.", true);
+                }
+
+                document.getElementById('search-loading').classList.add('hidden');
+                document.getElementById('search-player-card').classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Player search error:", error);
+                displaySearchMessage(`Error: ${error.message || 'Failed to fetch player data.'}`, true);
+            }
+        }
+
+        /**
+         * Displays the basic account data (API 1).
+         * @param {object} data The account object from /account API.
+         */
+        function displayAccountDetails(data) {
+            // Profile Image
+            const profileImgEl = document.getElementById('search-profile-img');
+            const profileImageUrl = data.profileImage ? 
+                                    `${IMG_BASE_URL}${data.profileImage}?width=256` : 
+                                    'https://placehold.co/64x64/374151/ffffff?text=RR';
+            profileImgEl.src = profileImageUrl;
+            
+            // Text Details
+            document.getElementById('search-display-name').textContent = data.displayName || data.username;
+            document.getElementById('search-username-emoji').textContent = `@${data.username} ${data.displayEmoji || ''}`;
+            
+            // Junior Status Tag
+            const juniorEl = document.getElementById('search-is-junior');
+            juniorEl.textContent = data.isJunior ? 'JUNIOR' : 'ADULT';
+            juniorEl.className = `text-xs font-semibold px-2 py-0.5 rounded-full ${data.isJunior ? 'bg-yellow-800 text-yellow-300' : 'bg-green-800 text-green-300'}`;
+
+            // General Info
+            document.getElementById('search-account-id').textContent = data.accountId;
+            document.getElementById('search-created-at').textContent = formatApiDate(data.createdAt, false);
+            document.getElementById('search-platforms').textContent = getPlatformName(data.platforms);
+            document.getElementById('search-pronouns').textContent = getPronounName(data.personalPronouns);
+        }
+
+        /**
+         * Fetches and displays the player's match/online data (API 2).
+         * @param {number} playerId The accountId to search for.
+         */
+        async function fetchPlayerMatchInfo(playerId) {
+            const urlencoded = new URLSearchParams();
+            urlencoded.append("id", playerId);
+
+            const options = {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: urlencoded
+            };
+
+            // Use the generic request utility for POST with body
+            return await makeAuthRequest(PLAYER_MATCH_URL, options);
+        }
+
+        /**
+         * Displays the match status data (API 2).
+         * @param {object} data The match object from /player API array item.
+         */
+        function displayMatchInfo(data) {
+            const isOnline = data.isOnline;
+            const statusEl = document.getElementById('search-is-online');
+            const roomDetailsEl = document.getElementById('search-room-details');
+            
+            // Online Status
+            statusEl.textContent = isOnline ? 'Online' : 'Offline';
+            statusEl.classList.toggle('text-green-500', isOnline);
+            statusEl.classList.toggle('text-red-500', !isOnline);
+
+            // Last Online & App Version
+            document.getElementById('search-last-online').textContent = formatApiDate(data.lastOnline, true);
+            document.getElementById('search-app-version').textContent = data.appVersion || 'N/A';
+
+            if (isOnline && data.roomInstance) {
+                // Display room details
+                roomDetailsEl.classList.remove('hidden');
+                document.getElementById('search-room-name').textContent = data.roomInstance.name;
+                
+                const roomStatus = data.roomInstance.isPrivate ? 'Private' : 'Public';
+                const roomCapacity = `${data.roomInstance.isFull ? 'Full' : 'Available'}`;
+                
+                document.getElementById('search-room-status').textContent = `${roomStatus} | ${roomCapacity} | ${getPlatformName(data.platform)} | VR Mode: ${getVrMovementMode(data.vrMovementMode)}`;
+                document.getElementById('search-room-id').textContent = `Room ID: ${data.roomInstance.roomId}`;
+            } else {
+                // Hide room details
+                roomDetailsEl.classList.add('hidden');
+            }
+        }
+
+        // --- INITIALIZATION ---
+
         function initHomePage() {
             document.getElementById('loading-container').classList.remove('hidden');
             document.getElementById('app-container').classList.add('hidden');
@@ -414,21 +684,20 @@
                 const session = JSON.parse(storedData);
                 const expiryTimeMs = session.accessTokenExpires;
                 
-                // 1. Check token validity
                 if (!session.accessToken || expiryTimeMs <= Date.now()) { 
                     console.log("Session token expired. Redirecting to login.");
                     logout();
                     return;
                 }
                 
-                // Authentication successful
                 authToken = session.accessToken;
                 
-                // Hide loading and show app
                 document.getElementById('loading-container').classList.add('hidden');
                 document.getElementById('app-container').classList.remove('hidden');
 
-                // Start data fetching
+                // Default to Home tab
+                showTab('home');
+
                 fetchAccountData();
                 fetchModerationData();
 
@@ -438,9 +707,6 @@
             }
         }
 
-        /**
-         * Clears local storage and redirects to the login page (used internally for expired/invalid token).
-         */
         function logout() {
             if (countdownInterval) {
                 clearInterval(countdownInterval);
@@ -453,6 +719,8 @@
         // Global functions for HTML interaction
         window.showBanDetailsModal = showBanDetailsModal;
         window.hideBanDetailsModal = hideBanDetailsModal;
+        window.showTab = showTab;
+        window.searchPlayer = searchPlayer;
 
         // Initialize the page on load
         document.addEventListener('DOMContentLoaded', initHomePage);
