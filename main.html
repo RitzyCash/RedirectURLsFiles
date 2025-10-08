@@ -149,41 +149,51 @@
                 <div id="search-results-area" class="grid grid-cols-1 gap-6">
                     <div id="search-message" class="text-gray-400 text-center p-12">Search for a player to view their public account and online status.</div>
                     
-                    <div id="search-player-card" class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4 hidden">
-                        <div class="flex items-center space-x-4 border-b border-gray-700 pb-4 mb-4">
-                            <img id="search-profile-img" class="w-16 h-16 rounded-full object-cover border-2 border-orange-500" src="https://placehold.co/64x64/374151/ffffff?text=P" alt="Profile Image">
-                            <div>
-                                <h3 id="search-display-name" class="text-2xl font-bold text-white"></h3>
-                                <p id="search-username-emoji" class="text-lg text-gray-400"></p>
-                            </div>
-                            <span id="search-is-junior" class="text-xs font-semibold px-2 py-0.5 rounded-full"></span>
-                        </div>
-
-                        <!-- General Account Info -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2">
-                            <p class="text-sm"><span class="font-medium text-gray-400">Account ID:</span> <span id="search-account-id" class="block text-lg">...</span></p>
-                            <p class="text-sm"><span class="font-medium text-gray-400">Joined:</span> <span id="search-created-at" class="block text-lg">...</span></p>
-                            <p class="text-sm"><span class="font-medium text-gray-400">Platforms:</span> <span id="search-platforms" class="block text-lg">...</span></p>
-                            <p class="text-sm"><span class="font-medium text-gray-400">Pronouns:</span> <span id="search-pronouns" class="block text-lg">...</span></p>
-                        </div>
+                    <!-- Player Search Card (Modified to include banner) -->
+                    <div id="search-player-card" class="bg-gray-800 rounded-xl shadow-xl space-y-4 hidden overflow-hidden">
                         
-                        <div class="pt-4 border-t border-gray-700">
-                            <h4 class="text-xl font-semibold text-orange-light mb-3">Status</h4>
-                            <div id="search-status-data">
-                                <p class="text-sm"><span class="font-medium text-gray-400">Online:</span> <span id="search-is-online" class="block text-lg">...</span></p>
-                                <p class="text-sm"><span class="font-medium text-gray-400">Last Seen:</span> <span id="search-last-online" class="block text-lg">...</span></p>
-                                <p class="text-sm"><span class="font-medium text-gray-400">App Version:</span> <span id="search-app-version" class="block text-lg">...</span></p>
-                                
-                                <!-- Room Details (Only visible if online) -->
-                                <div id="search-room-details" class="mt-4 p-3 bg-gray-900 rounded-lg hidden">
-                                    <p class="font-medium text-red-300 mb-1 flex items-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2 text-green-400">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                                        </svg>
-                                        Current Room: <span id="search-room-name" class="text-white ml-2">...</span>
-                                    </p>
-                                    <p class="text-xs text-gray-400 ml-7"><span id="search-room-status">...</span> | <span id="search-room-id">...</span></p>
+                        <!-- Banner Image Header -->
+                        <img id="search-banner-img" class="w-full h-32 object-cover" 
+                            src="https://placehold.co/1024x128/374151/ffffff?text=Player+Banner" 
+                            alt="Player Banner">
+
+                        <div class="p-6 pt-0">
+                            <div class="flex items-center space-x-4 border-b border-gray-700 pb-4 mb-4">
+                                <!-- Profile Image -->
+                                <img id="search-profile-img" class="w-16 h-16 rounded-full object-cover border-2 border-orange-500" src="https://placehold.co/64x64/374151/ffffff?text=P" alt="Profile Image">
+                                <div>
+                                    <h3 id="search-display-name" class="text-2xl font-bold text-white"></h3>
+                                    <p id="search-username-emoji" class="text-lg text-gray-400"></p>
+                                </div>
+                                <span id="search-is-junior" class="text-xs font-semibold px-2 py-0.5 rounded-full"></span>
+                            </div>
+
+                            <!-- General Account Info -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2">
+                                <p class="text-sm"><span class="font-medium text-gray-400">Account ID:</span> <span id="search-account-id" class="block text-lg">...</span></p>
+                                <p class="text-sm"><span class="font-medium text-gray-400">Joined:</span> <span id="search-created-at" class="block text-lg">...</span></p>
+                                <p class="text-sm"><span class="font-medium text-gray-400">Platforms:</span> <span id="search-platforms" class="block text-lg">...</span></p>
+                                <p class="text-sm"><span class="font-medium text-gray-400">Pronouns:</span> <span id="search-pronouns" class="block text-lg">...</span></p>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-gray-700 mt-4">
+                                <h4 class="text-xl font-semibold text-orange-light mb-3">Status</h4>
+                                <div id="search-status-data">
+                                    <p class="text-sm"><span class="font-medium text-gray-400">Online:</span> <span id="search-is-online" class="block text-lg">...</span></p>
+                                    <p class="text-sm"><span class="font-medium text-gray-400">Last Seen:</span> <span id="search-last-online" class="block text-lg">...</span></p>
+                                    <p class="text-sm"><span class="font-medium text-gray-400">App Version:</span> <span id="search-app-version" class="block text-lg">...</span></p>
+                                    
+                                    <!-- Room Details (Only visible if online) -->
+                                    <div id="search-room-details" class="mt-4 p-3 bg-gray-900 rounded-lg hidden">
+                                        <p class="font-medium text-red-300 mb-1 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2 text-green-400">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                            </svg>
+                                            Current Room: <span id="search-room-name" class="text-white ml-2">...</span>
+                                        </p>
+                                        <p class="text-xs text-gray-400 ml-7"><span id="search-room-status">...</span> | <span id="search-room-id">...</span></p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -413,7 +423,6 @@
         // --- HOME DASHBOARD LOGIC (EXISTING) ---
 
         async function fetchAccountData() {
-            // ... (Same as before, fetching current user's data for Home tab) ...
             try {
                 const accountData = await makeAuthRequest(ACCOUNT_ME_URL); 
                 
@@ -450,7 +459,6 @@
         }
         
         async function fetchModerationData() {
-             // ... (Same as before, fetching and setting up ban info) ...
             try {
                 const moderationData = await makeAuthRequest(MODERATION_URL);
 
@@ -479,7 +487,6 @@
         }
         
         function startCountdown(durationSeconds) {
-            // ... (Same as before, countdown logic) ...
             const countdownElement = document.getElementById('ban-countdown');
             let remainingSeconds = durationSeconds;
 
@@ -591,6 +598,17 @@
          * @param {object} data The account object from /account API.
          */
         function displayAccountDetails(data) {
+            const placeholderBanner = 'https://placehold.co/1024x128/374151/ffffff?text=Player+Banner';
+            
+            // BANNER Image
+            const bannerImgEl = document.getElementById('search-banner-img');
+            const bannerImageUrl = data.bannerImage ? 
+                                    `${IMG_BASE_URL}${data.bannerImage}?width=1024` : 
+                                    placeholderBanner;
+            bannerImgEl.src = bannerImageUrl;
+            // Fallback in case image fails to load (e.g., deleted asset)
+            bannerImgEl.onerror = () => bannerImgEl.src = placeholderBanner; 
+
             // Profile Image
             const profileImgEl = document.getElementById('search-profile-img');
             const profileImageUrl = data.profileImage ? 
