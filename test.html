@@ -37,7 +37,7 @@
     <!-- Main Application Container -->
     <div id="app-container" class="min-h-screen flex flex-col hidden">
 
-        <!-- Navigation Bar (Simplified) -->
+        <!-- Navigation Bar (Simplified - Profile/Logout Removed) -->
         <header class="bg-medium-grey shadow-lg sticky top-0 z-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
@@ -48,19 +48,10 @@
                         <span class="text-xl font-bold text-orange-title">RecRoom Dashboard</span>
                     </div>
 
-                    <!-- Profile Image (Top Right) -->
+                    <!-- Profile Placeholder (Empty after removal of profile info) -->
                     <div class="flex items-center">
-                        <div class="text-right mr-3 hidden sm:block">
-                             <p id="profile-display-name" class="text-white font-semibold text-sm">Loading...</p>
-                             <p id="profile-username" class="text-gray-400 text-xs">@username</p>
-                        </div>
-                        <img id="profile-image" 
-                             src="https://placehold.co/40x40/1f2937/ffffff?text=P" 
-                             alt="Profile" 
-                             class="h-10 w-10 rounded-full object-cover border-2 border-orange-600 shadow-lg cursor-pointer transition-transform hover:scale-105"
-                             onclick="logout()">
+                        <!-- Profile/Logout UI elements removed as requested -->
                     </div>
-
                 </div>
             </div>
         </header>
@@ -87,34 +78,48 @@
 
             <!-- Account Details Cards -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Account Identity Card -->
+                
+                <!-- Account Identity Card (Expanded) -->
                 <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
-                    <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Account Identity</h3>
+                    <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Account Identity & Status</h3>
+                    
                     <p class="text-sm"><span class="font-medium text-gray-400">Account ID:</span> <span id="info-account-id" class="block text-lg">...</span></p>
                     <p class="text-sm"><span class="font-medium text-gray-400">Username:</span> <span id="info-username" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Display Name:</span> <span id="info-display-name" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Email:</span> <span id="info-email" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Birthday:</span> <span id="info-birthday" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Fake Junior B'day:</span> <span id="info-is-fake-junior-birthday" class="block text-lg">...</span></p>
                     <p class="text-sm"><span class="font-medium text-gray-400">Junior Status:</span> <span id="info-is-junior" class="block text-lg">...</span></p>
                     <p class="text-sm"><span class="font-medium text-gray-400">Joined Date:</span> <span id="info-created-at" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Username Changes Left:</span> <span id="info-username-changes" class="block text-lg">...</span></p>
+
                 </div>
 
-                <!-- Flags & Permissions Card -->
+                <!-- Flags & Permissions Card (Expanded) -->
                 <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
                     <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Flags & Permissions</h3>
+                    
                     <p class="text-sm"><span class="font-medium text-gray-400">Platforms Flag:</span> <span id="info-platforms" class="block text-lg">...</span></p>
                     <p class="text-sm"><span class="font-medium text-gray-400">Pronouns Flag:</span> <span id="info-pronouns" class="block text-lg">...</span></p>
                     <p class="text-sm"><span class="font-medium text-gray-400">Identity Flags:</span> <span id="info-identity-flags" class="block text-lg">...</span></p>
                     <p class="text-sm"><span class="font-medium text-gray-400">Meta Blocked:</span> <span id="info-meta-block" class="block text-lg">...</span></p>
+                    
+                    <h4 class="text-base font-medium text-gray-400 pt-2 border-t border-gray-700 mt-4">Image Asset Keys</h4>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Profile Image Key:</span> <span id="info-profile-image" class="block text-sm break-all">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Banner Image Key:</span> <span id="info-banner-image" class="block text-sm break-all">...</span></p>
+
                 </div>
             </div>
 
             <div class="mt-8 p-6 bg-gray-800 rounded-xl shadow-xl">
                  <h3 class="text-xl font-semibold text-orange-light">Welcome to the Editor</h3>
-                 <p class="mt-2 text-gray-300">This is the account details dashboard. You can click your profile image above to log out.</p>
+                 <p class="mt-2 text-gray-300">This is the account details dashboard.</p>
             </div>
         </main>
 
         <!-- Footer (Optional) -->
         <footer class="bg-medium-grey p-4 text-center text-xs text-gray-500 mt-auto">
-            RecRoom Editor - Token stored locally. Click profile image to log out.
+            RecRoom Editor - Token stored locally.
         </footer>
     </div>
 
@@ -160,7 +165,42 @@
 
         let authToken = null;
         let countdownInterval = null;
-        // Global accountId variable is no longer necessary as we use the /me endpoint
+
+        /**
+         * Helper function to format API date strings into a readable format.
+         * @param {string} dateString The date string from the API (e.g., "2021-02-06T18:08:44.8122678Z").
+         * @param {boolean} includeTime Whether to include time in the output.
+         * @returns {string} Formatted date string or 'N/A'.
+         */
+        function formatApiDate(dateString, includeTime = false) {
+            if (!dateString) return 'N/A';
+            try {
+                const date = new Date(dateString);
+                return includeTime ? date.toLocaleString() : date.toLocaleDateString();
+            } catch {
+                return dateString;
+            }
+        }
+
+        /**
+         * Helper function to format boolean values.
+         * @param {boolean} value The boolean value.
+         * @returns {string} 'Yes' or 'No'.
+         */
+        function formatBoolean(value) {
+            return value ? 'Yes' : 'No';
+        }
+
+        /**
+         * Helper function to format boolean values that might be null.
+         * @param {boolean | null} value The boolean or null value.
+         * @returns {string} 'Yes', 'No', or 'N/A (Not Set)'.
+         */
+        function formatBooleanOrNull(value) {
+            if (value === null) return 'N/A (Not Set)';
+            return value ? 'Yes' : 'No';
+        }
+
 
         /**
          * Utility to make an authenticated fetch request.
@@ -190,7 +230,7 @@
                     if (!response.ok) {
                         // Handle non-200 responses, e.g., 401 Unauthorized
                         if (response.status === 401 || response.status === 403) {
-                            console.error("Authentication failed or token expired on API call.");
+                            console.error("Authentication failed or token expired on API call. Forcing logout.");
                             logout(); // Force log out if token is rejected
                             throw new Error("Authentication failed or token expired.");
                         }
@@ -213,35 +253,42 @@
          */
         async function fetchAccountData() {
             try {
-                // Fetch data using the /account/me authenticated endpoint
                 const accountData = await makeAuthRequest(ACCOUNT_ME_URL); 
                 
-                // 1. Update Profile Image and Names
-                document.getElementById('profile-image').src = IMG_BASE_URL + accountData.profileImage;
-                document.getElementById('profile-display-name').textContent = accountData.displayName || accountData.username;
-                document.getElementById('profile-username').textContent = '@' + accountData.username;
-
-                // 2. Update Info Cards
+                // --- Account Identity & Status Card ---
                 document.getElementById('info-account-id').textContent = accountData.accountId;
                 document.getElementById('info-username').textContent = accountData.username;
-                document.getElementById('info-created-at').textContent = new Date(accountData.createdAt).toLocaleDateString();
-                document.getElementById('info-is-junior').textContent = accountData.isJunior ? 'Yes' : 'No';
-                
+                document.getElementById('info-display-name').textContent = accountData.displayName || 'N/A';
+                document.getElementById('info-email').textContent = accountData.email || 'Private'; // Rec.net usually returns empty string for unverified/private email
+                document.getElementById('info-birthday').textContent = formatApiDate(accountData.birthday);
+                document.getElementById('info-is-fake-junior-birthday').textContent = formatBooleanOrNull(accountData.isFakeJuniorBirthday);
+                document.getElementById('info-is-junior').textContent = formatBoolean(accountData.isJunior);
+                document.getElementById('info-created-at').textContent = formatApiDate(accountData.createdAt, true);
+                document.getElementById('info-username-changes').textContent = accountData.availableUsernameChanges;
+
+                // --- Flags & Permissions Card ---
                 document.getElementById('info-platforms').textContent = accountData.platforms;
                 document.getElementById('info-pronouns').textContent = accountData.personalPronouns;
                 document.getElementById('info-identity-flags').textContent = accountData.identityFlags; 
-                document.getElementById('info-meta-block').textContent = accountData.isMetaPlatformBlocked ? 'Yes' : 'No';
+                document.getElementById('info-meta-block').textContent = formatBoolean(accountData.isMetaPlatformBlocked);
+                
+                // Image Asset Keys
+                document.getElementById('info-profile-image').textContent = accountData.profileImage || 'Default';
+                document.getElementById('info-banner-image').textContent = accountData.bannerImage || 'Default';
 
             } catch (error) {
                 console.error("Error fetching account data:", error);
-                document.getElementById('profile-display-name').textContent = 'Error';
-                document.getElementById('profile-username').textContent = 'Check Console';
+                document.getElementById('info-account-id').textContent = 'Error';
+                document.getElementById('info-username').textContent = 'Check Console';
+                // Clear all other fields on error
+                document.querySelectorAll('#app-container span[id^="info-"]').forEach(el => {
+                    if (el.textContent === '...') el.textContent = 'Failed';
+                });
             }
         }
 
         /**
          * Fetches moderation data and sets up the ban banner if active.
-         * Assumes MODERATION_URL is an authenticated /me style endpoint.
          */
         async function fetchModerationData() {
             try {
@@ -262,7 +309,6 @@
                     document.getElementById('ban-banner').classList.add('hidden');
                 }
             } catch (error) {
-                // This is fine if the user is not banned (API returns 404 or similar, which is expected behavior for "no active ban")
                 console.warn("Could not retrieve active ban status (usually means no ban is active):", error);
                 document.getElementById('ban-banner').classList.add('hidden');
             }
@@ -294,24 +340,20 @@
                 const minutes = Math.floor((remainingSeconds % (60 * 60)) / 60);
                 const seconds = Math.floor(remainingSeconds % 60);
 
-                const timeString = [
-                    days > 0 ? `${days}d ` : '',
-                    String(hours).padStart(2, '0'),
-                    String(minutes).padStart(2, '0'),
-                    String(seconds).padStart(2, '0')
-                ].join(':').trim();
-                
-                // Format the string nicely, only showing seconds if less than a minute
-                if (days > 0) {
-                    countdownElement.textContent = `${days}d ${String(hours).padStart(2, '0')}h`;
-                } else if (hours > 0) {
-                    countdownElement.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-                } else if (minutes > 0) {
-                    countdownElement.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-                } else {
-                    countdownElement.textContent = `${String(seconds).padStart(2, '0')}s`;
-                }
+                let timeString = '';
 
+                if (days > 0) {
+                    // Example: 5d 23h 59m 59s
+                    timeString = `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+                } else if (hours > 0) {
+                    // Example: 01:23:45
+                    timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } else {
+                    // Example: 05:30 (minutes:seconds)
+                    timeString = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                }
+                
+                countdownElement.textContent = timeString;
                 remainingSeconds--;
             };
 
@@ -377,7 +419,7 @@
         }
 
         /**
-         * Clears local storage and redirects to the login page.
+         * Clears local storage and redirects to the login page (used internally for expired/invalid token).
          */
         function logout() {
             if (countdownInterval) {
@@ -391,7 +433,6 @@
         // Global functions for HTML interaction
         window.showBanDetailsModal = showBanDetailsModal;
         window.hideBanDetailsModal = hideBanDetailsModal;
-        window.logout = logout; // Assign logout to window for easy access from profile click
 
         // Initialize the page on load
         document.addEventListener('DOMContentLoaded', initHomePage);
