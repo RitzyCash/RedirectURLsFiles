@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecRoom Account Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Theme Variables */
+        :root {
+            --color-dark-grey: #121212;
+            --color-medium-grey: #1f2937; /* Tailwind gray-800 */
+            --color-orange: #f97316; /* Tailwind orange-600 */
+            --color-orange-light: #fb923c; /* Tailwind orange-400 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-dark-grey);
+            color: white;
+            min-height: 100vh;
+        }
+        .text-orange-title {
+            color: var(--color-orange);
+        }
+        .bg-medium-grey {
+            background-color: var(--color-medium-grey);
+        }
+        /* Style for the custom modal backdrop */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Application Container -->
+    <div id="app-container" class="min-h-screen flex flex-col hidden">
+
+        <!-- Navigation Bar (Simplified) -->
+        <header class="bg-medium-grey shadow-lg sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    
+                    <!-- Logo and Title -->
+                    <div class="flex items-center">
+                        <img src="../media/iconLogo.png" alt="Icon" class="h-8 w-8 mr-3" onerror="this.onerror=null; this.src='https://placehold.co/32x32/f97316/ffffff?text=R'">
+                        <span class="text-xl font-bold text-orange-title">RecRoom Dashboard</span>
+                    </div>
+
+                    <!-- Profile Image (Top Right) -->
+                    <div class="flex items-center">
+                        <div class="text-right mr-3 hidden sm:block">
+                             <p id="profile-display-name" class="text-white font-semibold text-sm">Loading...</p>
+                             <p id="profile-username" class="text-gray-400 text-xs">@username</p>
+                        </div>
+                        <img id="profile-image" 
+                             src="https://placehold.co/40x40/1f2937/ffffff?text=P" 
+                             alt="Profile" 
+                             class="h-10 w-10 rounded-full object-cover border-2 border-orange-600 shadow-lg cursor-pointer transition-transform hover:scale-105"
+                             onclick="logout()">
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+        <!-- Ban Notification Banner (Hidden by default) -->
+        <div id="ban-banner" class="bg-red-900/70 border-b-4 border-red-500 p-4 text-center hidden">
+            <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center space-y-2 sm:space-y-0">
+                <p class="text-lg font-bold text-red-100">
+                    ⚠️ Account Blocked! Remaining Duration: <span id="ban-countdown" class="text-xl font-extrabold text-white ml-2">Loading...</span>
+                </p>
+                <button 
+                    id="ban-details-btn"
+                    onclick="showBanDetailsModal()" 
+                    class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm"
+                >
+                    View Details
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow p-4 sm:p-8 max-w-7xl mx-auto w-full">
+            <h2 class="text-4xl font-extrabold text-orange-title mb-8">My Account Details</h2>
+
+            <!-- Account Details Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Account Identity Card -->
+                <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
+                    <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Account Identity</h3>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Account ID:</span> <span id="info-account-id" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Username:</span> <span id="info-username" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Junior Status:</span> <span id="info-is-junior" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Joined Date:</span> <span id="info-created-at" class="block text-lg">...</span></p>
+                </div>
+
+                <!-- Flags & Permissions Card -->
+                <div class="bg-gray-800 p-6 rounded-xl shadow-xl space-y-4">
+                    <h3 class="text-xl font-semibold text-orange-light border-b border-gray-700 pb-2">Flags & Permissions</h3>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Platforms Flag:</span> <span id="info-platforms" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Pronouns Flag:</span> <span id="info-pronouns" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Identity Flags:</span> <span id="info-identity-flags" class="block text-lg">...</span></p>
+                    <p class="text-sm"><span class="font-medium text-gray-400">Meta Blocked:</span> <span id="info-meta-block" class="block text-lg">...</span></p>
+                </div>
+            </div>
+
+            <div class="mt-8 p-6 bg-gray-800 rounded-xl shadow-xl">
+                 <h3 class="text-xl font-semibold text-orange-light">Welcome to the Editor</h3>
+                 <p class="mt-2 text-gray-300">This is the account details dashboard. You can click your profile image above to log out.</p>
+            </div>
+        </main>
+
+        <!-- Footer (Optional) -->
+        <footer class="bg-medium-grey p-4 text-center text-xs text-gray-500 mt-auto">
+            RecRoom Editor - Token stored locally. Click profile image to log out.
+        </footer>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-container" class="min-h-screen flex flex-col items-center justify-center">
+        <svg class="animate-spin -ml-1 mr-3 h-10 w-10 text-orange-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <p class="mt-4 text-lg font-medium text-white">Loading Account Data...</p>
+    </div>
+
+    <!-- Ban Details Modal (Hidden by default) -->
+    <div id="ban-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop transition-opacity duration-300" onclick="hideBanDetailsModal()">
+        <div class="bg-gray-900 p-6 rounded-xl shadow-2xl w-full max-w-md mx-4" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center border-b border-red-700 pb-3 mb-4">
+                <h3 class="text-2xl font-bold text-red-400">Moderation Block Details</h3>
+                <button onclick="hideBanDetailsModal()" class="text-gray-400 hover:text-white text-3xl font-light leading-none">&times;</button>
+            </div>
+            
+            <p class="text-sm mb-4"><span class="font-medium text-gray-400">Ban Started At:</span> <span id="modal-timeout-started" class="block text-lg text-white">...</span></p>
+            <p class="text-sm mb-4"><span class="font-medium text-gray-400">Associated Account:</span> <span id="modal-associated-user" class="block text-lg text-white">...</span></p>
+            
+            <div class="bg-gray-800 p-4 rounded-lg">
+                <p class="font-medium text-red-300 mb-1">Moderator Message:</p>
+                <p id="modal-message" class="text-white whitespace-pre-wrap text-sm">...</p>
+            </div>
+
+            <button onclick="hideBanDetailsModal()" class="mt-6 w-full py-2 bg-orange-600 hover:bg-orange-700 rounded-lg text-white font-semibold">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Updated local storage key
+        const LOGIN_PAGE_URL = '../index.html';
+        const LOCAL_STORAGE_KEY = 'na_current_user_session'; 
+        const IMG_BASE_URL = 'https://img.rec.net/';
+        // Updated API base URL to use the /me endpoint
+        const ACCOUNT_ME_URL = 'https://accounts.rec.net/account/me'; 
+        const MODERATION_URL = 'https://api.rec.net/api/PlayerReporting/v1/moderationBlockDetails';
+
+        let authToken = null;
+        let countdownInterval = null;
+        // Global accountId variable is no longer necessary as we use the /me endpoint
+
+        /**
+         * Utility to make an authenticated fetch request.
+         * @param {string} url The API endpoint URL.
+         * @returns {Promise<Object>} The parsed JSON response.
+         */
+        async function makeAuthRequest(url) {
+            if (!authToken) {
+                console.error("Auth token is missing.");
+                throw new Error("Missing authentication token.");
+            }
+
+            const myHeaders = new Headers();
+            myHeaders.append("Authorization", `Bearer ${authToken}`);
+
+            const requestOptions = {
+                method: "GET",
+                headers: myHeaders,
+                redirect: "follow"
+            };
+
+            // Implements simple exponential backoff for retries
+            for (let i = 0; i < 3; i++) {
+                try {
+                    const response = await fetch(url, requestOptions);
+
+                    if (!response.ok) {
+                        // Handle non-200 responses, e.g., 401 Unauthorized
+                        if (response.status === 401 || response.status === 403) {
+                            console.error("Authentication failed or token expired on API call.");
+                            logout(); // Force log out if token is rejected
+                            throw new Error("Authentication failed or token expired.");
+                        }
+                        // For other errors, we wait and retry
+                        throw new Error(`API request failed with status: ${response.status}`);
+                    }
+
+                    return response.json();
+
+                } catch (error) {
+                    if (i === 2) throw error; // Re-throw if it's the last attempt
+                    // Wait before retry: 1s, 2s
+                    await new Promise(resolve => setTimeout(resolve, (1 << i) * 1000));
+                }
+            }
+        }
+
+        /**
+         * Fetches and displays the user's account data using the /account/me endpoint.
+         */
+        async function fetchAccountData() {
+            try {
+                // Fetch data using the /account/me authenticated endpoint
+                const accountData = await makeAuthRequest(ACCOUNT_ME_URL); 
+                
+                // 1. Update Profile Image and Names
+                document.getElementById('profile-image').src = IMG_BASE_URL + accountData.profileImage;
+                document.getElementById('profile-display-name').textContent = accountData.displayName || accountData.username;
+                document.getElementById('profile-username').textContent = '@' + accountData.username;
+
+                // 2. Update Info Cards
+                document.getElementById('info-account-id').textContent = accountData.accountId;
+                document.getElementById('info-username').textContent = accountData.username;
+                document.getElementById('info-created-at').textContent = new Date(accountData.createdAt).toLocaleDateString();
+                document.getElementById('info-is-junior').textContent = accountData.isJunior ? 'Yes' : 'No';
+                
+                document.getElementById('info-platforms').textContent = accountData.platforms;
+                document.getElementById('info-pronouns').textContent = accountData.personalPronouns;
+                document.getElementById('info-identity-flags').textContent = accountData.identityFlags; 
+                document.getElementById('info-meta-block').textContent = accountData.isMetaPlatformBlocked ? 'Yes' : 'No';
+
+            } catch (error) {
+                console.error("Error fetching account data:", error);
+                document.getElementById('profile-display-name').textContent = 'Error';
+                document.getElementById('profile-username').textContent = 'Check Console';
+            }
+        }
+
+        /**
+         * Fetches moderation data and sets up the ban banner if active.
+         * Assumes MODERATION_URL is an authenticated /me style endpoint.
+         */
+        async function fetchModerationData() {
+            try {
+                const moderationData = await makeAuthRequest(MODERATION_URL);
+
+                if (moderationData.IsBan === true) {
+                    document.getElementById('ban-banner').classList.remove('hidden');
+                    
+                    // Populate modal data
+                    document.getElementById('modal-message').textContent = moderationData.Message || 'No specific message provided.';
+                    document.getElementById('modal-associated-user').textContent = moderationData.AssociatedAccountUsername || 'N/A';
+                    document.getElementById('modal-timeout-started').textContent = new Date(moderationData.TimeoutStartedAt).toLocaleString();
+
+                    // Start the countdown
+                    startCountdown(moderationData.Duration);
+
+                } else {
+                    document.getElementById('ban-banner').classList.add('hidden');
+                }
+            } catch (error) {
+                // This is fine if the user is not banned (API returns 404 or similar, which is expected behavior for "no active ban")
+                console.warn("Could not retrieve active ban status (usually means no ban is active):", error);
+                document.getElementById('ban-banner').classList.add('hidden');
+            }
+        }
+
+        /**
+         * Starts the countdown timer for the remaining ban duration.
+         * @param {number} durationSeconds The remaining duration in seconds.
+         */
+        function startCountdown(durationSeconds) {
+            const countdownElement = document.getElementById('ban-countdown');
+            let remainingSeconds = durationSeconds;
+
+            if (countdownInterval) {
+                clearInterval(countdownInterval); // Clear any existing timer
+            }
+
+            const updateTimer = () => {
+                if (remainingSeconds <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownElement.textContent = '00:00:00 - BAN LIFTED!';
+                    document.getElementById('ban-banner').classList.remove('bg-red-900/70', 'border-red-500');
+                    document.getElementById('ban-banner').classList.add('bg-green-900/70', 'border-green-500');
+                    return;
+                }
+
+                const days = Math.floor(remainingSeconds / (60 * 60 * 24));
+                const hours = Math.floor((remainingSeconds % (60 * 60 * 24)) / (60 * 60));
+                const minutes = Math.floor((remainingSeconds % (60 * 60)) / 60);
+                const seconds = Math.floor(remainingSeconds % 60);
+
+                const timeString = [
+                    days > 0 ? `${days}d ` : '',
+                    String(hours).padStart(2, '0'),
+                    String(minutes).padStart(2, '0'),
+                    String(seconds).padStart(2, '0')
+                ].join(':').trim();
+                
+                // Format the string nicely, only showing seconds if less than a minute
+                if (days > 0) {
+                    countdownElement.textContent = `${days}d ${String(hours).padStart(2, '0')}h`;
+                } else if (hours > 0) {
+                    countdownElement.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } else if (minutes > 0) {
+                    countdownElement.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                } else {
+                    countdownElement.textContent = `${String(seconds).padStart(2, '0')}s`;
+                }
+
+                remainingSeconds--;
+            };
+
+            updateTimer(); // Initial call immediately
+            countdownInterval = setInterval(updateTimer, 1000);
+        }
+
+        /**
+         * Shows the custom ban details modal.
+         */
+        function showBanDetailsModal() {
+            document.getElementById('ban-modal').classList.remove('hidden');
+        }
+
+        /**
+         * Hides the custom ban details modal.
+         */
+        function hideBanDetailsModal() {
+            document.getElementById('ban-modal').classList.add('hidden');
+        }
+
+        /**
+         * Checks for a valid token and initializes the page.
+         */
+        function initHomePage() {
+            document.getElementById('loading-container').classList.remove('hidden');
+            document.getElementById('app-container').classList.add('hidden');
+
+            const storedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+            
+            if (!storedData) {
+                console.log("No session data found. Redirecting to login.");
+                logout();
+                return;
+            }
+
+            try {
+                const session = JSON.parse(storedData);
+                const expiryTimeMs = session.accessTokenExpires;
+                
+                // 1. Check token validity
+                if (!session.accessToken || expiryTimeMs <= Date.now()) { 
+                    console.log("Session token expired. Redirecting to login.");
+                    logout();
+                    return;
+                }
+                
+                // Authentication successful
+                authToken = session.accessToken;
+                
+                // Hide loading and show app
+                document.getElementById('loading-container').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+
+                // Start data fetching
+                fetchAccountData();
+                fetchModerationData();
+
+            } catch (e) {
+                console.error("Invalid session data in storage.", e);
+                logout();
+            }
+        }
+
+        /**
+         * Clears local storage and redirects to the login page.
+         */
+        function logout() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
+            window.location.replace(LOGIN_PAGE_URL);
+        }
+
+
+        // Global functions for HTML interaction
+        window.showBanDetailsModal = showBanDetailsModal;
+        window.hideBanDetailsModal = hideBanDetailsModal;
+        window.logout = logout; // Assign logout to window for easy access from profile click
+
+        // Initialize the page on load
+        document.addEventListener('DOMContentLoaded', initHomePage);
+
+    </script>
+</body>
+</html>
