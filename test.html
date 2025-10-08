@@ -140,7 +140,13 @@
                 <button onclick="hideBanDetailsModal()" class="text-gray-400 hover:text-white text-3xl font-light leading-none">&times;</button>
             </div>
             
+            <!-- Ban Started At (Existing) -->
             <p class="text-sm mb-4"><span class="font-medium text-gray-400">Ban Started At:</span> <span id="modal-timeout-started" class="block text-lg text-white">...</span></p>
+            
+            <!-- Unban Time (NEW) -->
+            <p class="text-sm mb-4"><span class="font-medium text-gray-400">Unban Time:</span> <span id="modal-timeout-end" class="block text-lg text-white">...</span></p>
+            
+            <!-- Associated Account (Existing) -->
             <p class="text-sm mb-4"><span class="font-medium text-gray-400">Associated Account:</span> <span id="modal-associated-user" class="block text-lg text-white">...</span></p>
             
             <div class="bg-gray-800 p-4 rounded-lg">
@@ -297,10 +303,18 @@
                 if (moderationData.IsBan === true) {
                     document.getElementById('ban-banner').classList.remove('hidden');
                     
+                    // Calculate unban time
+                    const timeoutStartedAt = new Date(moderationData.TimeoutStartedAt);
+                    const durationMs = moderationData.Duration * 1000;
+                    const timeoutEndsAt = new Date(timeoutStartedAt.getTime() + durationMs);
+
                     // Populate modal data
                     document.getElementById('modal-message').textContent = moderationData.Message || 'No specific message provided.';
                     document.getElementById('modal-associated-user').textContent = moderationData.AssociatedAccountUsername || 'N/A';
-                    document.getElementById('modal-timeout-started').textContent = new Date(moderationData.TimeoutStartedAt).toLocaleString();
+                    
+                    // Update start and end time fields
+                    document.getElementById('modal-timeout-started').textContent = timeoutStartedAt.toLocaleString();
+                    document.getElementById('modal-timeout-end').textContent = timeoutEndsAt.toLocaleString();
 
                     // Start the countdown
                     startCountdown(moderationData.Duration);
