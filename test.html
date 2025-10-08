@@ -303,10 +303,15 @@
                 if (moderationData.IsBan === true) {
                     document.getElementById('ban-banner').classList.remove('hidden');
                     
-                    // Calculate unban time
+                    // Ban Start Time (for display)
                     const timeoutStartedAt = new Date(moderationData.TimeoutStartedAt);
-                    const durationMs = moderationData.Duration * 1000;
-                    const timeoutEndsAt = new Date(timeoutStartedAt.getTime() + durationMs);
+                    
+                    // Remaining Duration in milliseconds (based on user clarification)
+                    const remainingDurationMs = moderationData.Duration * 1000;
+                    
+                    // Unban Time (Current Time + Remaining Duration)
+                    // This is the correct calculation based on Duration being the remaining time.
+                    const timeoutEndsAt = new Date(Date.now() + remainingDurationMs); 
 
                     // Populate modal data
                     document.getElementById('modal-message').textContent = moderationData.Message || 'No specific message provided.';
@@ -316,7 +321,7 @@
                     document.getElementById('modal-timeout-started').textContent = timeoutStartedAt.toLocaleString();
                     document.getElementById('modal-timeout-end').textContent = timeoutEndsAt.toLocaleString();
 
-                    // Start the countdown
+                    // Start the countdown using the provided Duration (remaining seconds)
                     startCountdown(moderationData.Duration);
 
                 } else {
