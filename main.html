@@ -50,7 +50,7 @@
                     
                     <!-- Logo and Title -->
                     <div class="flex items-center">
-                        <img src="https://raw.githubusercontent.com/RitzyCash/RedirectURLsFiles/refs/heads/main/media/iconLogo.png" alt="Icon" class="h-8 w-8 mr-3">
+                        <img src="https://raw.githubusercontent.com/RitzyCash/RedirectURLsFiles/refs/heads/main/media/iconLogo.png" onerror="this.onerror=null; this.src='https://placehold.co/32x32/f97316/ffffff?text=RR';" alt="Icon" class="h-8 w-8 mr-3 rounded-md">
                         <span class="text-xl font-bold text-orange-title">RecRoom Dashboard</span>
                     </div>
 
@@ -118,10 +118,23 @@
                         <p class="text-sm"><span class="font-medium text-gray-400">Identity Flags:</span> <span id="info-identity-flags" class="block text-lg">...</span></p>
                         <p class="text-sm"><span class="font-medium text-gray-400">Meta Blocked:</span> <span id="info-meta-block" class="block text-lg">...</span></p>
                         
-                        <h4 class="text-base font-medium text-gray-400 pt-2 border-t border-gray-700 mt-4">Image Asset Keys</h4>
-                        <p class="text-sm"><span class="font-medium text-gray-400">Profile Image Key:</span> <span id="info-profile-image" class="block text-sm break-all">...</span></p>
-                        <p class="text-sm"><span class="font-medium text-gray-400">Banner Image Key:</span> <span id="info-banner-image" class="block text-sm break-all">...</span></p>
+                        <h4 class="text-base font-medium text-gray-400 pt-2 border-t border-gray-700 mt-4">Image Asset Keys & Previews</h4>
+                        
+                        <!-- Profile Image Preview -->
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-medium text-orange-400">Profile Image Preview (128x128)</h4>
+                            <img id="info-profile-image-preview" class="w-20 h-20 rounded-full object-cover border-2 border-orange-500" 
+                                src="https://placehold.co/80x80/1f2937/ffffff?text=P" alt="Profile Image Preview">
+                            <p class="text-xs"><span class="font-medium text-gray-500">Key:</span> <span id="info-profile-image-key" class="block text-sm break-all text-gray-300">...</span></p>
+                        </div>
 
+                        <!-- Banner Image Preview -->
+                        <div class="space-y-1 pt-4">
+                            <h4 class="text-sm font-medium text-orange-400">Banner Image Preview (512px width)</h4>
+                            <img id="info-banner-image-preview" class="w-full h-24 object-cover rounded-lg" 
+                                src="https://placehold.co/400x96/1f2937/ffffff?text=Banner" alt="Banner Image Preview">
+                            <p class="text-xs"><span class="font-medium text-gray-500">Key:</span> <span id="info-banner-image-key" class="block text-sm break-all text-gray-300">...</span></p>
+                        </div>
                     </div>
                 </div>
 
@@ -138,9 +151,9 @@
                 <!-- Search Input -->
                 <div class="flex flex-col sm:flex-row gap-4 p-6 bg-gray-800 rounded-xl shadow-xl mb-8">
                     <input type="text" id="player-username-input" placeholder="Enter Rec Room Username (e.g., A)" 
-                           class="flex-grow p-3 rounded-lg bg-gray-900 text-white border border-gray-700 focus:border-orange-600 focus:ring focus:ring-orange-600/50">
+                               class="flex-grow p-3 rounded-lg bg-gray-900 text-white border border-gray-700 focus:border-orange-600 focus:ring focus:ring-orange-600/50">
                     <button onclick="searchPlayer()" 
-                            class="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-lg shadow-orange-900/50">
+                                class="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-lg shadow-orange-900/50">
                         Search Player
                     </button>
                 </div>
@@ -155,12 +168,16 @@
                         <!-- Banner Image Header -->
                         <img id="search-banner-img" class="w-full h-32 object-cover" 
                             src="https://placehold.co/1024x128/374151/ffffff?text=Player+Banner" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/512x128/cc0000/ffffff?text=Error';"
                             alt="Player Banner">
 
                         <div class="p-6 pt-0">
                             <div class="flex items-center space-x-4 border-b border-gray-700 pb-4 mb-4">
                                 <!-- Profile Image -->
-                                <img id="search-profile-img" class="w-16 h-16 rounded-full object-cover border-2 border-orange-500" src="https://placehold.co/64x64/374151/ffffff?text=P" alt="Profile Image">
+                                <img id="search-profile-img" class="w-16 h-16 rounded-full object-cover border-2 border-orange-500" 
+                                    src="https://placehold.co/64x64/374151/ffffff?text=P" 
+                                    onerror="this.onerror=null; this.src='https://placehold.co/128x128/cc0000/ffffff?text=Error';"
+                                    alt="Profile Image">
                                 <div>
                                     <h3 id="search-display-name" class="text-2xl font-bold text-white"></h3>
                                     <p id="search-username-emoji" class="text-lg text-gray-400"></p>
@@ -420,7 +437,7 @@
         }
 
 
-        // --- HOME DASHBOARD LOGIC (EXISTING) ---
+        // --- HOME DASHBOARD LOGIC (MODIFIED) ---
 
         async function fetchAccountData() {
             try {
@@ -443,9 +460,40 @@
                 document.getElementById('info-identity-flags').textContent = accountData.identityFlags; 
                 document.getElementById('info-meta-block').textContent = formatBoolean(accountData.isMetaPlatformBlocked);
                 
-                // Image Asset Keys
-                document.getElementById('info-profile-image').textContent = accountData.profileImage || 'Default';
-                document.getElementById('info-banner-image').textContent = accountData.bannerImage || 'Default';
+                // --- Image Asset Keys & Previews (NEW LOGIC) ---
+                const profileKey = accountData.profileImage || 'Default';
+                const bannerKey = accountData.bannerImage || 'Default';
+
+                document.getElementById('info-profile-image-key').textContent = profileKey;
+                document.getElementById('info-banner-image-key').textContent = bannerKey;
+
+                const PROFILE_IMG_SIZE = 128;
+                const BANNER_IMG_SIZE = 512;
+                
+                // Profile URL: with width and cropSquare=true
+                const profileImgUrl = profileKey === 'Default'
+                    ? 'https://placehold.co/80x80/f97316/ffffff?text=P'
+                    : `${IMG_BASE_URL}${profileKey}?width=${PROFILE_IMG_SIZE}&cropSquare=true`;
+
+                // Banner URL: with width
+                const bannerImgUrl = bannerKey === 'Default'
+                    ? 'https://placehold.co/400x96/374151/ffffff?text=Banner'
+                    : `${IMG_BASE_URL}${bannerKey}?width=${BANNER_IMG_SIZE}`;
+
+                // Set image sources and error handlers
+                const profileImgEl = document.getElementById('info-profile-image-preview');
+                const bannerImgEl = document.getElementById('info-banner-image-preview');
+                
+                profileImgEl.src = profileImgUrl;
+                profileImgEl.onerror = function() {
+                    this.src = 'https://placehold.co/80x80/cc0000/ffffff?text=Error';
+                };
+
+                bannerImgEl.src = bannerImgUrl;
+                bannerImgEl.onerror = function() {
+                    this.src = 'https://placehold.co/400x96/cc0000/ffffff?text=Error';
+                };
+
 
             } catch (error) {
                 console.error("Error fetching account data:", error);
@@ -535,7 +583,7 @@
         }
 
 
-        // --- PLAYER SEARCH LOGIC (NEW) ---
+        // --- PLAYER SEARCH LOGIC (COMPLETED AND MODIFIED FOR IMAGES) ---
 
         /**
          * Clears previous search results and displays a message.
@@ -546,13 +594,100 @@
             document.getElementById('search-loading').classList.add('hidden');
             document.getElementById('search-player-card').classList.add('hidden');
             const messageEl = document.getElementById('search-message');
-            messageEl.classList.remove('hidden', 'text-red-400');
+            messageEl.classList.remove('hidden', 'text-red-400', 'text-gray-400');
             messageEl.textContent = message;
             if (isError) {
                 messageEl.classList.add('text-red-400');
             } else {
-                messageEl.classList.remove('text-red-400');
+                messageEl.classList.add('text-gray-400');
             }
+        }
+
+        /**
+         * Renders the basic account details onto the search card.
+         * @param {Object} accountData The player account object.
+         */
+        function displayAccountDetails(accountData) {
+            document.getElementById('search-message').classList.add('hidden');
+            document.getElementById('search-player-card').classList.remove('hidden');
+
+            // Set basic details
+            document.getElementById('search-display-name').textContent = accountData.displayName || 'N/A';
+            document.getElementById('search-username-emoji').textContent = `@${accountData.username || 'N/A'}`;
+            document.getElementById('search-account-id').textContent = accountData.accountId;
+            document.getElementById('search-created-at').textContent = formatApiDate(accountData.createdAt);
+            document.getElementById('search-platforms').textContent = accountData.platforms;
+            document.getElementById('search-pronouns').textContent = getPronounName(accountData.personalPronouns);
+
+            // Handle Junior Status Badge
+            const juniorSpan = document.getElementById('search-is-junior');
+            if (accountData.isJunior) {
+                juniorSpan.textContent = 'Junior Account';
+                juniorSpan.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-600 text-yellow-100';
+            } else {
+                juniorSpan.textContent = 'Standard Account';
+                juniorSpan.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-green-600 text-green-100';
+            }
+
+            // --- Image URL Logic (Matches Home Dashboard requirements) ---
+            const profileKey = accountData.profileImage || 'Default';
+            const bannerKey = accountData.bannerImage || 'Default';
+
+            const PROFILE_IMG_SIZE = 128; // Use 128 for a good resolution
+            const BANNER_IMG_SIZE = 512;
+
+            // Profile URL: with width and cropSquare=true
+            const profileImgUrl = profileKey === 'Default'
+                ? 'https://placehold.co/64x64/f97316/ffffff?text=P'
+                : `${IMG_BASE_URL}${profileKey}?width=${PROFILE_IMG_SIZE}&cropSquare=true`;
+
+            // Banner URL: with width
+            const bannerImgUrl = bannerKey === 'Default'
+                ? 'https://placehold.co/512x128/374151/ffffff?text=Player+Banner'
+                : `${IMG_BASE_URL}${bannerKey}?width=${BANNER_IMG_SIZE}`;
+
+            document.getElementById('search-profile-img').src = profileImgUrl;
+            document.getElementById('search-banner-img').src = bannerImgUrl;
+
+            // Clear online status pending match API fetch
+            document.getElementById('search-room-details').classList.add('hidden');
+            document.getElementById('search-is-online').textContent = 'Checking...';
+            document.getElementById('search-last-online').textContent = '...';
+            document.getElementById('search-app-version').textContent = '...';
+        }
+
+        /**
+         * Renders the online status details onto the search card.
+         * @param {Object | null} matchData The player match status object or null if offline/error.
+         */
+        function displayMatchDetails(matchData) {
+            const isOnlineEl = document.getElementById('search-is-online');
+            const lastOnlineEl = document.getElementById('search-last-online');
+            const appVersionEl = document.getElementById('search-app-version');
+            const roomDetailsDiv = document.getElementById('search-room-details');
+
+            if (!matchData || matchData.onlineStatus === 0) { // 0 typically means offline
+                isOnlineEl.textContent = 'Offline';
+                isOnlineEl.className = 'text-red-400 block text-lg';
+                lastOnlineEl.textContent = matchData && matchData.lastOnline ? formatApiDate(matchData.lastOnline, true) : 'N/A';
+                appVersionEl.textContent = 'N/A';
+                roomDetailsDiv.classList.add('hidden');
+                return;
+            }
+            
+            // Player is Online
+            isOnlineEl.textContent = 'Online';
+            isOnlineEl.className = 'text-green-400 font-semibold block text-lg';
+            lastOnlineEl.textContent = 'Now';
+            appVersionEl.textContent = matchData.appVersion || 'Unknown';
+            roomDetailsDiv.classList.remove('hidden');
+
+            // Room Details
+            document.getElementById('search-room-name').textContent = matchData.roomName || 'Unknown Room';
+            document.getElementById('search-room-status').textContent = matchData.isPrivate ? 'Private' : 'Public';
+            document.getElementById('search-room-id').textContent = matchData.roomId;
+
+            // Note: VrMovementMode is available in Match API but not displayed for simplicity/space.
         }
 
         /**
@@ -576,173 +711,78 @@
 
                 // 2. Fetch Match/Online Info by Account ID
                 const matchData = await fetchPlayerMatchInfo(accountData.accountId);
-                
-                // match.rec.net/player returns an array, we take the first element (the player instance)
-                if (matchData && matchData.length > 0) {
-                    displayMatchInfo(matchData[0]);
-                } else {
-                    displaySearchMessage("Player found, but match status is unavailable.", true);
-                }
-
-                document.getElementById('search-loading').classList.add('hidden');
-                document.getElementById('search-player-card').classList.remove('hidden');
+                displayMatchDetails(matchData);
 
             } catch (error) {
-                console.error("Player search error:", error);
-                displaySearchMessage(`Error: ${error.message || 'Failed to fetch player data.'}`, true);
+                console.error("Search failed:", error);
+                const message = error.message.includes("Player not found") 
+                    ? `User "@${username}" was not found.`
+                    : `An error occurred while searching: ${error.message}`;
+                displaySearchMessage(message, true);
+            } finally {
+                document.getElementById('search-loading').classList.add('hidden');
             }
         }
 
         /**
-         * Displays the basic account data (API 1).
-         * @param {object} data The account object from /account API.
+         * Fetches player's online status and current room info.
+         * @param {number} accountId The ID of the player to check.
+         * @returns {Promise<Object | null>} The match data object or null/error.
          */
-        function displayAccountDetails(data) {
-            const placeholderBanner = 'https://placehold.co/1024x128/374151/ffffff?text=Player+Banner';
-            
-            // BANNER Image
-            const bannerImgEl = document.getElementById('search-banner-img');
-            const bannerImageUrl = data.bannerImage ? 
-                                    `${IMG_BASE_URL}${data.bannerImage}?width=1024` : 
-                                    placeholderBanner;
-            bannerImgEl.src = bannerImageUrl;
-            // Fallback in case image fails to load (e.g., deleted asset)
-            bannerImgEl.onerror = () => bannerImgEl.src = placeholderBanner; 
-
-            // Profile Image
-            const profileImgEl = document.getElementById('search-profile-img');
-            const profileImageUrl = data.profileImage ? 
-                                    `${IMG_BASE_URL}${data.profileImage}?width=256` : 
-                                    'https://placehold.co/64x64/374151/ffffff?text=RR';
-            profileImgEl.src = profileImageUrl;
-            
-            // Text Details
-            document.getElementById('search-display-name').textContent = data.displayName || data.username;
-            document.getElementById('search-username-emoji').textContent = `@${data.username} ${data.displayEmoji || ''}`;
-            
-            // Junior Status Tag
-            const juniorEl = document.getElementById('search-is-junior');
-            juniorEl.textContent = data.isJunior ? 'JUNIOR' : 'ADULT';
-            juniorEl.className = `text-xs font-semibold px-2 py-0.5 rounded-full ${data.isJunior ? 'bg-yellow-800 text-yellow-300' : 'bg-green-800 text-green-300'}`;
-
-            // General Info
-            document.getElementById('search-account-id').textContent = data.accountId;
-            document.getElementById('search-created-at').textContent = formatApiDate(data.createdAt, false);
-            document.getElementById('search-platforms').textContent = getPlatformName(data.platforms);
-            document.getElementById('search-pronouns').textContent = getPronounName(data.personalPronouns);
-        }
-
-        /**
-         * Fetches and displays the player's match/online data (API 2).
-         * @param {number} playerId The accountId to search for.
-         */
-        async function fetchPlayerMatchInfo(playerId) {
-            const urlencoded = new URLSearchParams();
-            urlencoded.append("id", playerId);
-
-            const options = {
-                method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                body: urlencoded
-            };
-
-            // Use the generic request utility for POST with body
-            return await makeAuthRequest(PLAYER_MATCH_URL, options);
-        }
-
-        /**
-         * Displays the match status data (API 2).
-         * @param {object} data The match object from /player API array item.
-         */
-        function displayMatchInfo(data) {
-            const isOnline = data.isOnline;
-            const statusEl = document.getElementById('search-is-online');
-            const roomDetailsEl = document.getElementById('search-room-details');
-            
-            // Online Status
-            statusEl.textContent = isOnline ? 'Online' : 'Offline';
-            statusEl.classList.toggle('text-green-500', isOnline);
-            statusEl.classList.toggle('text-red-500', !isOnline);
-
-            // Last Online & App Version
-            document.getElementById('search-last-online').textContent = formatApiDate(data.lastOnline, true);
-            document.getElementById('search-app-version').textContent = data.appVersion || 'N/A';
-
-            if (isOnline && data.roomInstance) {
-                // Display room details
-                roomDetailsEl.classList.remove('hidden');
-                document.getElementById('search-room-name').textContent = data.roomInstance.name;
-                
-                const roomStatus = data.roomInstance.isPrivate ? 'Private' : 'Public';
-                const roomCapacity = `${data.roomInstance.isFull ? 'Full' : 'Available'}`;
-                
-                document.getElementById('search-room-status').textContent = `${roomStatus} | ${roomCapacity} | ${getPlatformName(data.platform)} | VR Mode: ${getVrMovementMode(data.vrMovementMode)}`;
-                document.getElementById('search-room-id').textContent = `Room ID: ${data.roomInstance.roomId}`;
-            } else {
-                // Hide room details
-                roomDetailsEl.classList.add('hidden');
+        async function fetchPlayerMatchInfo(accountId) {
+            const url = `${PLAYER_MATCH_URL}/${accountId}`;
+            try {
+                // Match API usually uses the same token, but doesn't strictly need it for public info
+                // We reuse the auth utility for consistent error/retry handling.
+                return await makeAuthRequest(url);
+            } catch (error) {
+                // This API often returns 404/403 if the user is completely offline or privacy settings prevent lookup.
+                // Log it as a warning but don't stop the UI from displaying basic info.
+                console.warn(`Could not fetch match data for ID ${accountId}. Treating as offline.`, error);
+                return null;
             }
         }
+
 
         // --- INITIALIZATION ---
 
-        function initHomePage() {
-            document.getElementById('loading-container').classList.remove('hidden');
-            document.getElementById('app-container').classList.add('hidden');
+        function logout() {
+            localStorage.removeItem(LOCAL_STORAGE_KEY);
+            window.location.href = LOGIN_PAGE_URL;
+        }
 
-            const storedData = localStorage.getItem(LOCAL_STORAGE_KEY);
-            
-            if (!storedData) {
-                console.log("No session data found. Redirecting to login.");
-                logout();
+        function init() {
+            const session = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (!session) {
+                // No token found, redirect to login page
+                document.getElementById('loading-container').innerHTML = '<div class="text-center p-12"><p class="text-xl text-red-400">Not authenticated. Redirecting to login...</p></div>';
+                setTimeout(logout, 2000);
                 return;
             }
 
             try {
-                const session = JSON.parse(storedData);
-                const expiryTimeMs = session.accessTokenExpires;
+                const sessionData = JSON.parse(session);
+                authToken = sessionData.token;
                 
-                if (!session.accessToken || expiryTimeMs <= Date.now()) { 
-                    console.log("Session token expired. Redirecting to login.");
-                    logout();
-                    return;
-                }
-                
-                authToken = session.accessToken;
-                
-                document.getElementById('loading-container').classList.add('hidden');
-                document.getElementById('app-container').classList.remove('hidden');
+                // Fetch user account details and moderation status concurrently
+                Promise.all([
+                    fetchAccountData(),
+                    fetchModerationData()
+                ]).finally(() => {
+                    // Hide loading, show app
+                    document.getElementById('loading-container').classList.add('hidden');
+                    document.getElementById('app-container').classList.remove('hidden');
+                });
 
-                // Default to Home tab
-                showTab('home');
-
-                fetchAccountData();
-                fetchModerationData();
-
-            } catch (e) {
-                console.error("Invalid session data in storage.", e);
-                logout();
+            } catch (error) {
+                console.error("Invalid session data in localStorage. Forcing logout.", error);
+                document.getElementById('loading-container').innerHTML = '<div class="text-center p-12"><p class="text-xl text-red-400">Invalid session data. Redirecting...</p></div>';
+                setTimeout(logout, 2000);
             }
         }
 
-        function logout() {
-            if (countdownInterval) {
-                clearInterval(countdownInterval);
-            }
-            localStorage.removeItem(LOCAL_STORAGE_KEY);
-            window.location.replace(LOGIN_PAGE_URL);
-        }
-
-
-        // Global functions for HTML interaction
-        window.showBanDetailsModal = showBanDetailsModal;
-        window.hideBanDetailsModal = hideBanDetailsModal;
-        window.showTab = showTab;
-        window.searchPlayer = searchPlayer;
-
-        // Initialize the page on load
-        document.addEventListener('DOMContentLoaded', initHomePage);
-
+        // Wait for the DOM to be fully loaded before starting
+        window.onload = init;
     </script>
 </body>
 </html>
