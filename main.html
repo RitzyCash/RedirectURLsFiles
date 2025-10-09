@@ -366,7 +366,7 @@
          */
         async function makeAuthRequest(url, options = {}) {
             if (!authToken) {
-                console.error("Auth token is missing.");
+                console.error("Auth token is missing. Cannot make authenticated request.");
                 throw new Error("Missing authentication token.");
             }
 
@@ -387,7 +387,7 @@
 
                     if (!response.ok) {
                         if (response.status === 401 || response.status === 403) {
-                            console.error("Authentication failed or token expired on API call. Forcing logout.");
+                            console.error(`Authentication failed (${response.status}) on API call to ${url}. The stored token is likely expired or invalid. Forcing logout.`);
                             logout(); 
                             throw new Error("Authentication failed or token expired.");
                         }
@@ -747,6 +747,7 @@
         // --- INITIALIZATION ---
 
         function logout() {
+            // Clears the token and redirects to the login page
             localStorage.removeItem(LOCAL_STORAGE_KEY);
             window.location.href = LOGIN_PAGE_URL;
         }
@@ -754,15 +755,26 @@
         function init() {
             const session = localStorage.getItem(LOCAL_STORAGE_KEY);
             if (!session) {
-                // No token found, redirect to login page
-                document.getElementById('loading-container').innerHTML = '<div class="text-center p-12"><p class="text-xl text-red-400">Not authenticated. Redirecting to login...</p></div>';
-                setTimeout(logout, 2000);
+                // TOKEN IS MISSING OR NULL
+                console.error("🚨 RecRoom Token Error: No session token found in localStorage.");
+                document.getElementById('loading-container').innerHTML = '<div class="text-center p-12"><p class="text-xl text-red-400">Not authenticated. The token is missing. Please log in again to generate a new token.</p></div>';
+                setTimeout(logout, 5000);
                 return;
             }
 
             try {
                 const sessionData = JSON.parse(session);
                 authToken = sessionData.token;
+                
+                if (!authToken) {
+                    // TOKEN IS UNDEFINED WITHIN THE PARSED OBJECT
+                    console.error("🚨 RecRoom Token Error: Session data found, but 'token' field is empty.");
+                    document.getElementById('loading-container').innerHTML = '<div class="text-center p-12"><p class="text-xl text-red-400">Invalid session data. Please log in again.</p></div>';
+                    setTimeout(logout, 5000);
+                    return;
+                }
+                
+                console.log("✅ Auth Token Found. Attempting to fetch data...");
                 
                 // Fetch user account details and moderation status concurrently
                 Promise.all([
@@ -775,9 +787,10 @@
                 });
 
             } catch (error) {
-                console.error("Invalid session data in localStorage. Forcing logout.", error);
+                // JSON PARSE ERROR
+                console.error("🚨 RecRoom Token Error: Invalid session data format in localStorage. Forcing logout.", error);
                 document.getElementById('loading-container').innerHTML = '<div class="text-center p-12"><p class="text-xl text-red-400">Invalid session data. Redirecting...</p></div>';
-                setTimeout(logout, 2000);
+                setTimeout(logout, 5000);
             }
         }
 
